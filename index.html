@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tonnys Tesla Batteri Beregner 2026</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #1a2332;
+    --accent: #e82127;
+    --accent2: #3d8bfd;
+    --text: #e8eaed;
+    --muted: #8b9bb4;
+    --input-bg: #0d1117;
+    --border: #2d3a4f;
+    --green: #3dd68c;
+    --yellow: #f5c518;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    padding: 16px;
+  }
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 20px 0;
+  }
+  header h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, #fff 30%, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .card h2 {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--yellow);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h2::before {
+    content: "";
+    width: 4px;
+    height: 16px;
+    background: var(--yellow);
+    border-radius: 2px;
+  }
+  .field {
+    margin-bottom: 16px;
+  }
+  .field label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-size: 1.1rem;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .field input:focus {
+    border-color: var(--accent2);
+  }
+  .field .hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 500px) {
+    .results-grid { grid-template-columns: 1fr; }
+  }
+  .result {
+    background: var(--input-bg);
+    border-radius: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+  }
+  .result .label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .result .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .result .unit {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .highlight {
+    border-color: var(--accent);
+  }
+  .highlight .value { color: var(--accent); }
+  .positive { color: var(--green) !important; }
+  .negative { color: #ff6b6b !important; }
+  .price-comparison {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .price-box {
+    flex: 1;
+    text-align: center;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+  }
+  .price-box.home { border-color: var(--green); }
+  .price-box.sc { border-color: var(--accent); }
+  .price-box .price {
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .price-box .desc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .notes {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .notes li {
+    margin-bottom: 6px;
+    list-style: none;
+    padding-left: 16px;
+    position: relative;
+  }
+  .notes li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-top: 24px;
+    padding-bottom: 20px;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>⚡ Tonnys Tesla Batteri Beregner</h1>
+    <p>2026 version 2 <span class="badge">Web</span></p>
+  </header>
+
+  <div class="card">
+    <h2>Indtast her</h2>
+    <div class="field">
+      <label>Brugbar batterikapacitet (kWh)</label>
+      <input type="number" id="capacity" value="75" step="0.1" min="0">
+      <div class="hint">Typisk 75 kWh for 2022 Model 3/Y LR</div>
+    </div>
+    <div class="field">
+      <label>Nuværende batteriprocent (%)</label>
+      <input type="number" id="currentPct" value="22" step="1" min="0" max="100">
+      <div class="hint">Den procent du ser i bilen</div>
+    </div>
+    <div class="field">
+      <label>Ønsket batteriprocent (%)</label>
+      <input type="number" id="targetPct" value="80" step="1" min="0" max="100">
+      <div class="hint">Hvor højt du vil lade op til</div>
+    </div>
+    <div class="field">
+      <label>Strømpris hjemme (kr/kWh)</label>
+      <input type="number" id="homePrice" value="1.85" step="0.01" min="0">
+      <div class="hint">Din elpris inkl. afgifter</div>
+    </div>
+    <div class="field">
+      <label>Supercharger-pris (kr/kWh)</label>
+      <input type="number" id="scPrice" value="1.60" step="0.01" min="0">
+      <div class="hint">Typisk pris på Supercharger – tjek appen</div>
+    </div>
+    <div class="field">
+      <label>Dit typiske forbrug (Wh/km) <span style="color:var(--muted)">(valgfrit)</span></label>
+      <input type="number" id="consumption" value="" step="1" min="0" placeholder="f.eks. 160">
+      <div class="hint">Til rækkevidde-estimat – lad stå tom hvis du ikke kender det</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Resultater</h2>
+    <div class="results-grid">
+      <div class="result">
+        <div class="label">Nuværende energi</div>
+        <div class="value"><span id="currentEnergy">-</span> <span class="unit">kWh</span></div>
+      </div>
+      <div class="result">
+        <div class="label">Energi ved mål</div>
+        <div class="value"><span id="targetEnergy">-</span> <span class="unit">kWh</span></div>
+      </div>
+      <div class="result highlight">
+        <div class="label">Energi der skal tilføres</div>
+        <div class="value"><span id="energyToAdd">-</span> <span class="unit">kWh</span></div>
+      </div>
+    </div>
+
+    <div class="price-comparison">
+      <div class="price-box home">
+        <div class="price" id="homeCost">-</div>
+        <div class="desc">kr hjemme</div>
+      </div>
+      <div class="price-box sc">
+        <div class="price" id="scCost">-</div>
+        <div class="desc">kr Supercharger</div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:12px; font-size:0.9rem;">
+      Forskel: <strong id="diff" style="font-size:1.1rem;">-</strong> kr
+      <span id="diffLabel" style="color:var(--muted); font-size:0.8rem;"></span>
+    </div>
+
+    <div class="results-grid" style="margin-top:16px;">
+      <div class="result">
+        <div class="label">Pris per 10 %</div>
+        <div class="value"><span id="pricePer10">-</span> <span class="unit">kr</span></div>
+      </div>
+      <div class="result">
+        <div class="label">Pris for fuldt batteri</div>
+        <div class="value"><span id="priceFull">-</span> <span class="unit">kr</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Rækkevidde</h2>
+    <div class="results-grid">
+      <div class="result">
+        <div class="label">Estimeret nu</div>
+        <div class="value"><span id="rangeNow">-</span> <span class="unit">km</span></div>
+      </div>
+      <div class="result">
+        <div class="label">Ved mål</div>
+        <div class="value"><span id="rangeTarget">-</span> <span class="unit">km</span></div>
+      </div>
+      <div class="result">
+        <div class="label">Ekstra rækkevidde</div>
+        <div class="value"><span id="rangeExtra">-</span> <span class="unit">km</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Noter</h2>
+    <ul class="notes">
+      <li>Procentvisningen i Tesla er baseret på den brugbare kapacitet (ca. 75 kWh).</li>
+      <li>Supercharger-pris kan variere. Tjek Tesla-appen for aktuel pris.</li>
+      <li>Der kan være 5-10 % tab ved opladning – prisen er baseret på energi ind i batteriet.</li>
+      <li>For præcise tal på din bil: Tjek Tesla-appen eller brug Scan My Tesla / TeslaFi.</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    Tonnys Tesla Batteri Beregner · 2026 version 2<br>
+    Alle beregninger sker lokalt i din browser.
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const inputs = ['capacity','currentPct','targetPct','homePrice','scPrice','consumption'];
+
+function loadSaved() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('tonnyTeslaCalc') || '{}');
+    inputs.forEach(id => {
+      if (saved[id] !== undefined && saved[id] !== '') $(id).value = saved[id];
+    });
+  } catch(e) {}
+}
+
+function save() {
+  const data = {};
+  inputs.forEach(id => data[id] = $(id).value);
+  localStorage.setItem('tonnyTeslaCalc', JSON.stringify(data));
+}
+
+function fmt(n, decimals = 2) {
+  if (n === null || isNaN(n) || !isFinite(n)) return '-';
+  return n.toLocaleString('da-DK', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+function fmtKr(n) {
+  if (n === null || isNaN(n) || !isFinite(n)) return '-';
+  return n.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function calculate() {
+  const capacity = parseFloat($('capacity').value) || 0;
+  const currentPct = parseFloat($('currentPct').value) || 0;
+  const targetPct = parseFloat($('targetPct').value) || 0;
+  const homePrice = parseFloat($('homePrice').value) || 0;
+  const scPrice = parseFloat($('scPrice').value) || 0;
+  const consumption = parseFloat($('consumption').value) || 0;
+
+  const currentEnergy = capacity * (currentPct / 100);
+  const targetEnergy = capacity * (targetPct / 100);
+  const energyToAdd = Math.max(0, targetEnergy - currentEnergy);
+
+  const homeCost = energyToAdd * homePrice;
+  const scCost = energyToAdd * scPrice;
+  const diff = scCost - homeCost;
+
+  const pricePer10 = capacity * 0.1 * homePrice;
+  const priceFull = capacity * homePrice;
+
+  // Update UI
+  $('currentEnergy').textContent = fmt(currentEnergy, 1);
+  $('targetEnergy').textContent = fmt(targetEnergy, 1);
+  $('energyToAdd').textContent = fmt(energyToAdd, 1);
+
+  $('homeCost').textContent = fmtKr(homeCost);
+  $('scCost').textContent = fmtKr(scCost);
+
+  const diffEl = $('diff');
+  diffEl.textContent = (diff >= 0 ? '+' : '') + fmtKr(diff);
+  diffEl.className = diff > 0 ? 'positive' : (diff < 0 ? 'negative' : '');
+  $('diffLabel').textContent = diff > 0 ? '(Supercharger dyrere)' : (diff < 0 ? '(hjemme dyrere)' : '');
+
+  $('pricePer10').textContent = fmtKr(pricePer10);
+  $('priceFull').textContent = fmtKr(priceFull);
+
+  if (consumption > 0) {
+    $('rangeNow').textContent = Math.round(currentEnergy * 1000 / consumption);
+    $('rangeTarget').textContent = Math.round(targetEnergy * 1000 / consumption);
+    $('rangeExtra').textContent = Math.round(energyToAdd * 1000 / consumption);
+  } else {
+    $('rangeNow').textContent = '-';
+    $('rangeTarget').textContent = '-';
+    $('rangeExtra').textContent = '-';
+  }
+
+  save();
+}
+
+// Events
+inputs.forEach(id => {
+  $(id).addEventListener('input', calculate);
+});
+
+// Init
+loadSaved();
+calculate();
+</script>
+</body>
+</html>
